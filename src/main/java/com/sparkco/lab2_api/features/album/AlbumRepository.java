@@ -3,6 +3,7 @@ package com.sparkco.lab2_api.features.album;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -18,4 +19,16 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
     other common prefixes are countBy, deleteBy, existsBy, and more
     so prefix+property name is the name of the custom query method.*/
     Page<Album> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+
+    /**
+     * One join query per page: album plus artist name. Returns the query Record, not {@link Album}.
+     */
+    @Query(
+            value = """
+                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
+                    FROM Album a, Artist ar
+                    WHERE a.artistId = ar.artistId
+                    """,
+            countQuery = "SELECT COUNT(a) FROM Album a")
+    Page<AlbumSummary> findSummaries(Pageable pageable);
 }

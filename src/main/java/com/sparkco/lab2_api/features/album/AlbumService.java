@@ -26,6 +26,13 @@ public class AlbumService {
                 .map(AlbumMapper::toDTO);
     }
 
+    /**
+     * Paged album summaries with artist name from a single join query (not N+1).
+     */
+    public Page<AlbumSummary> getAlbumSummaries(Pageable pageable) {
+        return albumRepository.findSummaries(pageable);
+    }
+
     public AlbumDTO getAlbumById(Integer albumId) {
         Optional<Album> album = albumRepository.findById(albumId);
         return album.map(AlbumMapper::toDTO).orElse(null);

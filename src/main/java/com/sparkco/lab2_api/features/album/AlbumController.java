@@ -83,6 +83,45 @@ public class AlbumController {
     }
 
     /**
+     * Paged query Record: album id, title, and artist name from a join.
+     * Mapped before {@code /{albumId}} so {@code summaries} is not treated as an id.
+     */
+    @GetMapping("/summaries")
+    @Operation(
+            summary = "List album summaries (paged, with artist name)",
+            description = """
+                    Returns a Spring Data Page of AlbumSummary (not AlbumDTO).
+                    Each row includes artistName from a join to artist.
+                    All query parameters are optional. Omit them for page 0, size 20.
+                    sort must be an Album field (title, albumId), not artistName.
+                    """)
+    @Parameters({
+            @Parameter(
+                    name = "page",
+                    in = ParameterIn.QUERY,
+                    required = false,
+                    description = "0-based page index. Default 0.",
+                    schema = @Schema(type = "integer", defaultValue = "0", example = "0")),
+            @Parameter(
+                    name = "size",
+                    in = ParameterIn.QUERY,
+                    required = false,
+                    description = "Page size. Default 20.",
+                    schema = @Schema(type = "integer", defaultValue = "20", example = "20")),
+            @Parameter(
+                    name = "sort",
+                    in = ParameterIn.QUERY,
+                    required = false,
+                    description = "Album property: title or albumId. artistName is not an Album field. "
+                            + "Do not send the type placeholder string.",
+                    schema = @Schema(type = "string", example = "title"))
+    })
+    public Page<AlbumSummary> getAlbumSummaries(
+            @Parameter(hidden = true) @PageableDefault(size = 20) Pageable pageable) {
+        return albumService.getAlbumSummaries(pageable);
+    }
+
+    /**
      * Retrieve an album by its unique identifier.
      *
      * @param albumId the ID of the album to retrieve

@@ -28,6 +28,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import com.sparkco.lab2_api.features.album.AlbumController;
 import com.sparkco.lab2_api.features.album.AlbumDTO;
 import com.sparkco.lab2_api.features.album.AlbumService;
+import com.sparkco.lab2_api.features.album.AlbumSummary;
 
 /**
  * Lab 6 Branch 12: Role Authorization Policy for the REST API, Swagger, and admin pages.
@@ -84,6 +85,18 @@ class ApiAuthorizationTest {
                 .andExpect(jsonPath("$.content").isArray())
                 .andExpect(jsonPath("$.content[0].title").value("Test Album"))
                 .andExpect(jsonPath("$.totalElements").value(1));
+    }
+
+    @Test
+    @WithMockUser(username = "alice", authorities = "USER")
+    void userCanGetAlbumSummaries() throws Exception {
+        when(albumService.getAlbumSummaries(any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(new AlbumSummary(1, "Test Album", "AC/DC"))));
+
+        mockMvc.perform(get("/api/albums/summaries"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"))
+                .andExpect(jsonPath("$.content[0].artistId").doesNotExist());
     }
 
     @Test
