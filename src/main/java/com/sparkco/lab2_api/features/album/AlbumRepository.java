@@ -4,6 +4,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -41,4 +42,24 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
                     """,
             countQuery = "SELECT COUNT(a) FROM Album a")
     Page<AlbumSummary> findSummaries(Pageable pageable);
+
+    /*
+     * Same join as findSummaries. WHERE filters on artist name (not an Album field).
+     * countQuery repeats the join and filter so totalElements is the match count.
+     */
+    @Query(
+            value = """
+                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+                    """,
+            countQuery = """
+                    SELECT COUNT(a)
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+                    """)
+    Page<AlbumSummary> findSummariesByArtistNameContainingIgnoreCase(
+            @Param("artistName") String artistName, Pageable pageable);
 }
