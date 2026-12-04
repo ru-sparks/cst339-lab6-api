@@ -31,11 +31,16 @@ import com.sparkco.lab2_api.features.album.AlbumService;
 import com.sparkco.lab2_api.features.album.AlbumSummary;
 
 /**
- * Lab 6 Branch 12: Role Authorization Policy for the REST API, Swagger, and admin pages.
+ * Lab 5 policy, still required in Lab 6 Branch 6.
  *
- * <p>{@code @WithMockUser(authorities = ...)} must use {@code authorities}, not {@code roles},
+ * <p>{@code GET /api/**} covers {@code /api/albums/summaries}; no extra matcher.
+ * {@code @WithMockUser(authorities = ...)} must use {@code authorities}, not {@code roles},
  * because the filter chain checks {@code hasAuthority("USER")} / {@code hasAuthority("ADMIN")}
  * without a {@code ROLE_} prefix.
+ *
+ * <p>{@code anonymousApiGet_isRejected} / {@code anonymousQueryGet_isRejected} — anonymous denied.
+ * {@code userCanGetAlbumSummaries} — USER GET query. {@code userIsForbiddenOnApiWrites} — USER POST 403.
+ * {@code adminCanGetAndWriteApiResource} — ADMIN still writes.
  */
 @WebMvcTest(controllers = { AlbumController.class, UserManagementController.class })
 @Import(SecurityConfig.class)
@@ -60,6 +65,13 @@ class ApiAuthorizationTest {
     @Test
     void anonymousApiGet_isRejected() throws Exception {
         mockMvc.perform(get("/api/albums"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/login"));
+    }
+
+    @Test
+    void anonymousQueryGet_isRejected() throws Exception {
+        mockMvc.perform(get("/api/albums/summaries"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/login"));
     }
@@ -96,6 +108,7 @@ class ApiAuthorizationTest {
         mockMvc.perform(get("/api/albums/summaries"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"))
+                .andExpect(jsonPath("$.content[0].trackCount").value(10))
                 .andExpect(jsonPath("$.content[0].artistId").doesNotExist());
     }
 
