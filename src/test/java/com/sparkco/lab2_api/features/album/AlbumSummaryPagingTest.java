@@ -27,7 +27,10 @@ import com.sparkco.lab2_api.features.user.SecurityConfig;
 import com.sparkco.lab2_api.features.user.UserRepository;
 
 /**
- * Lab 6 Branch 3: {@code GET /api/albums/summaries} returns a paged query Record with artist name.
+ * Lab 6 Branch 6: query endpoint contract.
+ * {@code getSummaries_returnsPagedQueryRecordWithArtistNameAndTrackCount} — paging, artist name, trackCount.
+ * {@code getSummaries_forwardsArtistNameFilter} / {@code getSummaries_artistNameFilterWithNoMatches_returnsEmptyPage}
+ * — filter match and miss. Not {@code AlbumDTO}; no {@code artistId} or track list.
  */
 @WebMvcTest(controllers = AlbumController.class)
 @Import(SecurityConfig.class)
@@ -44,7 +47,7 @@ class AlbumSummaryPagingTest {
 
     @Test
     @WithMockUser(username = "alice", authorities = "USER")
-    void getSummaries_returnsPagedQueryRecordWithArtistName() throws Exception {
+    void getSummaries_returnsPagedQueryRecordWithArtistNameAndTrackCount() throws Exception {
         when(albumService.getAlbumSummaries(nullable(String.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(
                         List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC", 10)),
@@ -95,5 +98,19 @@ class AlbumSummaryPagingTest {
                 .andExpect(jsonPath("$.totalElements").value(2));
 
         verify(albumService).getAlbumSummaries(eq("ac/dc"), any(Pageable.class));
+    }
+
+    @Test
+    @WithMockUser(username = "alice", authorities = "USER")
+    void getSummaries_artistNameFilterWithNoMatches_returnsEmptyPage() throws Exception {
+        when(albumService.getAlbumSummaries(eq("zzzz"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 0));
+
+        mockMvc.perform(get("/api/albums/summaries").param("artistName", "zzzz"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content").isArray())
+                .andExpect(jsonPath("$.content.length()").value(0))
+                .andExpect(jsonPath("$.totalElements").value(0))
+                .andExpect(jsonPath("$.empty").value(true));
     }
 }

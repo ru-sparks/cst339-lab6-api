@@ -19,7 +19,7 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 /**
- * Lab 6 Branches 1–2: paging and title filter run in the repository, not in Java after {@code findAll()}.
+ * Lab 6 Branch 6: filters and the summary query run in the repository, not after {@code findAll()}.
  */
 @ExtendWith(MockitoExtension.class)
 class AlbumServiceTest {
@@ -106,6 +106,7 @@ class AlbumServiceTest {
         Page<AlbumSummary> result = albumService.getAlbumSummaries("ac/dc", pageable);
 
         assertEquals("AC/DC", result.getContent().get(0).artistName());
+        assertEquals(10, result.getContent().get(0).trackCount());
         assertEquals(2, result.getTotalElements());
         verify(albumRepository).findSummariesByArtistNameContainingIgnoreCase("ac/dc", pageable);
         verify(albumRepository, never()).findSummaries(pageable);

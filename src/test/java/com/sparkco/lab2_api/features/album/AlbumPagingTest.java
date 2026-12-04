@@ -28,7 +28,10 @@ import com.sparkco.lab2_api.features.user.SecurityConfig;
 import com.sparkco.lab2_api.features.user.UserRepository;
 
 /**
- * Lab 6 Branches 1–2: paged {@code GET /api/albums} with optional title filter.
+ * Lab 6 Branch 6: collection paging and title filter.
+ * {@code getAlbums_returnsPagedJsonWithDefaultSize20} — page size smaller than totalElements.
+ * {@code getAlbums_titleFilter_*} — match case and empty result (stubbed, no live 372-row DB).
+ * Returning {@code List} instead of {@code Page} would fail {@code $.totalElements}.
  */
 @WebMvcTest(controllers = AlbumController.class)
 @Import(SecurityConfig.class)
