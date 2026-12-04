@@ -85,12 +85,40 @@ class AlbumServiceTest {
         when(albumRepository.findSummaries(pageable))
                 .thenReturn(new PageImpl<>(List.of(summary), pageable, 347));
 
-        Page<AlbumSummary> result = albumService.getAlbumSummaries(pageable);
+        Page<AlbumSummary> result = albumService.getAlbumSummaries(null, pageable);
 
         assertEquals("AC/DC", result.getContent().get(0).artistName());
         assertEquals(347, result.getTotalElements());
         verify(albumRepository).findSummaries(pageable);
         verify(albumRepository, never()).findAll();
         verify(albumRepository, never()).findAll(pageable);
+        verify(albumRepository, never()).findSummariesByArtistNameContainingIgnoreCase(anyString(), any());
+    }
+
+    @Test
+    void getAlbumSummaries_whenArtistNamePresent_filtersInRepository() {
+        Pageable pageable = PageRequest.of(0, 20);
+        AlbumSummary summary = new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC");
+        when(albumRepository.findSummariesByArtistNameContainingIgnoreCase("ac/dc", pageable))
+                .thenReturn(new PageImpl<>(List.of(summary), PageRequest.of(0, 1), 2));
+
+        Page<AlbumSummary> result = albumService.getAlbumSummaries("ac/dc", pageable);
+
+        assertEquals("AC/DC", result.getContent().get(0).artistName());
+        assertEquals(2, result.getTotalElements());
+        verify(albumRepository).findSummariesByArtistNameContainingIgnoreCase("ac/dc", pageable);
+        verify(albumRepository, never()).findSummaries(pageable);
+    }
+
+    @Test
+    void getAlbumSummaries_whenArtistNameBlank_pagesUnfiltered() {
+        Pageable pageable = PageRequest.of(0, 20);
+        when(albumRepository.findSummaries(pageable))
+                .thenReturn(new PageImpl<>(List.of(), pageable, 347));
+
+        albumService.getAlbumSummaries("  ", pageable);
+
+        verify(albumRepository).findSummaries(pageable);
+        verify(albumRepository, never()).findSummariesByArtistNameContainingIgnoreCase(anyString(), any());
     }
 }

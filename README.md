@@ -117,10 +117,12 @@ Paged query Record (`AlbumSummary`): `albumId`, `title`, `artistName`. This is n
 | `page` | `0` | 0-based page index |
 | `size` | `20` | Summaries per page |
 | `sort` | none | Album field: `title` or `albumId`. Not `artistName`. |
+| `artistName` | none | Case-insensitive contains filter on the joined artist name. `totalElements` is then the match count. |
 
 ```
 GET /api/albums/summaries
 GET /api/albums/summaries?page=0&size=20&sort=title
+GET /api/albums/summaries?artistName=ac/dc
 ```
 
 ## Testing

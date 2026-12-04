@@ -28,9 +28,14 @@ public class AlbumService {
 
     /**
      * Paged album summaries with artist name from a single join query (not N+1).
+     * When {@code artistName} is present, the filter runs in the repository query
+     * so {@code totalElements} is the match count.
      */
-    public Page<AlbumSummary> getAlbumSummaries(Pageable pageable) {
-        return albumRepository.findSummaries(pageable);
+    public Page<AlbumSummary> getAlbumSummaries(String artistName, Pageable pageable) {
+        if (artistName == null || artistName.isBlank()) {
+            return albumRepository.findSummaries(pageable);
+        }
+        return albumRepository.findSummariesByArtistNameContainingIgnoreCase(artistName.trim(), pageable);
     }
 
     public AlbumDTO getAlbumById(Integer albumId) {

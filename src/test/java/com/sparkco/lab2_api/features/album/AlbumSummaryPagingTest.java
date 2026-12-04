@@ -6,6 +6,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.mockito.ArgumentCaptor;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.nullable;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -43,7 +45,7 @@ class AlbumSummaryPagingTest {
     @Test
     @WithMockUser(username = "alice", authorities = "USER")
     void getSummaries_returnsPagedQueryRecordWithArtistName() throws Exception {
-        when(albumService.getAlbumSummaries(any(Pageable.class)))
+        when(albumService.getAlbumSummaries(nullable(String.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(
                         List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC")),
                         PageRequest.of(0, 20), 347));
@@ -59,7 +61,7 @@ class AlbumSummaryPagingTest {
                 .andExpect(jsonPath("$.number").value(0));
 
         ArgumentCaptor<Pageable> pageableCaptor = ArgumentCaptor.forClass(Pageable.class);
-        verify(albumService).getAlbumSummaries(pageableCaptor.capture());
+        verify(albumService).getAlbumSummaries(nullable(String.class), pageableCaptor.capture());
         assertEquals(0, pageableCaptor.getValue().getPageNumber());
         assertEquals(20, pageableCaptor.getValue().getPageSize());
     }
@@ -67,12 +69,28 @@ class AlbumSummaryPagingTest {
     @Test
     @WithMockUser(username = "alice", authorities = "USER")
     void getSummaries_isNotCapturedByAlbumIdPath() throws Exception {
-        when(albumService.getAlbumSummaries(any(Pageable.class)))
+        when(albumService.getAlbumSummaries(nullable(String.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(List.of(), PageRequest.of(0, 20), 347));
 
         mockMvc.perform(get("/api/albums/summaries").param("page", "0").param("size", "20"))
                 .andExpect(status().isOk());
 
-        verify(albumService).getAlbumSummaries(any(Pageable.class));
+        verify(albumService).getAlbumSummaries(nullable(String.class), any(Pageable.class));
+    }
+
+    @Test
+    @WithMockUser(username = "alice", authorities = "USER")
+    void getSummaries_forwardsArtistNameFilter() throws Exception {
+        when(albumService.getAlbumSummaries(eq("ac/dc"), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(
+                        List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC")),
+                        PageRequest.of(0, 1), 2));
+
+        mockMvc.perform(get("/api/albums/summaries").param("artistName", "ac/dc"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"))
+                .andExpect(jsonPath("$.totalElements").value(2));
+
+        verify(albumService).getAlbumSummaries(eq("ac/dc"), any(Pageable.class));
     }
 }

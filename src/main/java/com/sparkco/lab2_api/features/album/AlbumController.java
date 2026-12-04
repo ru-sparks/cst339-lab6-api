@@ -101,20 +101,25 @@ public class AlbumController {
                         Returns a Spring Data Page of AlbumSummary (not AlbumDTO).
                         Each row includes artistName from a join to artist.
                         All query parameters are optional. Omit them for page 0, size 20.
+                        artistName is a case-insensitive contains filter on the joined artist; totalElements is then the match count.
                         sort must be an Album field (title, albumId), not artistName.
                         """)
         @Parameters({
                         @Parameter(name = "page", in = ParameterIn.QUERY, required = false, description = "0-based page index. Default 0.", schema = @Schema(type = "integer", defaultValue = "0", example = "0")),
                         @Parameter(name = "size", in = ParameterIn.QUERY, required = false, description = "Page size. Default 20.", schema = @Schema(type = "integer", defaultValue = "20", example = "20")),
                         @Parameter(name = "sort", in = ParameterIn.QUERY, required = false, description = "Album property: title or albumId. artistName is not an Album field. "
-                                        + "Do not send the type placeholder string.", schema = @Schema(type = "string", example = "title"))
+                                        + "Do not send the type placeholder string.", schema = @Schema(type = "string", example = "title")),
+                        @Parameter(name = "artistName", in = ParameterIn.QUERY, required = false, description = "Optional case-insensitive contains filter on artist name. "
+                                        + "When omitted, the full catalog is paged. "
+                                        + "totalElements is the number of matching albums, not the full catalog.", schema = @Schema(type = "string", example = "ac/dc"))
         })
         /*
-         * Uses the same pageable wiring
+         * Uses the same pageable wiring. artistName is a filter, not a sort key.
          */
         public Page<AlbumSummary> getAlbumSummaries(
+                        @RequestParam(required = false) String artistName,
                         @Parameter(hidden = true) @PageableDefault(size = 20) Pageable pageable) {
-                return albumService.getAlbumSummaries(pageable);
+                return albumService.getAlbumSummaries(artistName, pageable);
         }
 
         /**
