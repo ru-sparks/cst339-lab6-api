@@ -108,6 +108,21 @@ GET /api/albums?title=greatest&page=0&size=20
 
 The response is a Spring Data `Page`: `content` (this page’s albums) plus metadata (`totalElements`, `totalPages`, `number`, `size`, `first`, `last`). `totalElements` is the catalog count, not the page size.
 
+### `GET /api/albums/summaries`
+
+Paged query Record (`AlbumSummary`): `albumId`, `title`, `artistName`. This is not `AlbumDTO` (no `artistId`). Artist name comes from a join. There is no `/api/artists`.
+
+| Parameter | Default | Meaning |
+| --- | --- | --- |
+| `page` | `0` | 0-based page index |
+| `size` | `20` | Summaries per page |
+| `sort` | none | Album field: `title` or `albumId`. Not `artistName`. |
+
+```
+GET /api/albums/summaries
+GET /api/albums/summaries?page=0&size=20&sort=title
+```
+
 ## Testing
 
 Run the test suite with:

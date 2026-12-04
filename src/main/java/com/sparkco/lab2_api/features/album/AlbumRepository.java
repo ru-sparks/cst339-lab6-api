@@ -3,6 +3,7 @@ package com.sparkco.lab2_api.features.album;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 @Repository
@@ -18,4 +19,26 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
     other common prefixes are countBy, deleteBy, existsBy, and more
     so prefix+property name is the name of the custom query method.*/
     Page<Album> findByTitleContainingIgnoreCase(String title, Pageable pageable);
+
+    /*
+     * Pages album summaries with artist name from a join.
+     * The Java Persistence Query Language (JPQL) is in two parts.
+     * value selects this page: it constructs an AlbumSummary from album id, title, and artist name.
+     * countQuery counts every album so the returned Page can set totalElements.
+     * value and countQuery are always part of a Pageable query. We haven't seen them before because we have used standard repository methods.
+     * the new keyword is used to create a new AlbumSummary object.
+     * JPQL uses the new AlbumSummary constructor to create a new AlbumSummary object.
+     * pageable supplies LIMIT, OFFSET, and ORDER BY on value.
+     * 
+     * JOIN ... ON is the inner join. Album has artistId, not a mapped Artist association,
+     * so the match cannot be JOIN a.artist. WHERE is for filters, not for pairing keys.
+     */
+    @Query(
+            value = """
+                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
+                    """,
+            countQuery = "SELECT COUNT(a) FROM Album a")
+    Page<AlbumSummary> findSummaries(Pageable pageable);
 }
