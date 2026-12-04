@@ -20,8 +20,17 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
     so prefix+property name is the name of the custom query method.*/
     Page<Album> findByTitleContainingIgnoreCase(String title, Pageable pageable);
 
-    /**
-     * One join query per page: album plus artist name. Returns the query Record, not {@link Album}.
+    /*
+     * Pages album summaries with artist name from a join.
+     * The Java Persistence Query Language (JPQL) is in two parts.
+     * value selects this page: it constructs an AlbumSummary from album id, title, and artist name.
+     * countQuery counts every album so the returned Page can set totalElements.
+     * value and countQuery are always part of a Pageable query. We haven't seen them before because we have used standard repository methods.
+     * the new keyword is used to create a new AlbumSummary object.
+     * JPQL uses the new AlbumSummary constructor to create a new AlbumSummary object.
+     * pageable supplies LIMIT, OFFSET, and ORDER BY on value.
+     * 
+     * FROM Album a, Artist ar WHERE a.artistId = ar.artistId is an implicit inner join.
      */
     @Query(
             value = """
