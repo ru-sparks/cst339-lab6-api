@@ -30,13 +30,14 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
      * JPQL uses the new AlbumSummary constructor to create a new AlbumSummary object.
      * pageable supplies LIMIT, OFFSET, and ORDER BY on value.
      * 
-     * FROM Album a, Artist ar WHERE a.artistId = ar.artistId is an implicit inner join.
+     * JOIN ... ON is the inner join. Album has artistId, not a mapped Artist association,
+     * so the match cannot be JOIN a.artist. WHERE is for filters, not for pairing keys.
      */
     @Query(
             value = """
                     SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
-                    FROM Album a, Artist ar
-                    WHERE a.artistId = ar.artistId
+                    FROM Album a
+                    JOIN Artist ar ON a.artistId = ar.artistId
                     """,
             countQuery = "SELECT COUNT(a) FROM Album a")
     Page<AlbumSummary> findSummaries(Pageable pageable);
