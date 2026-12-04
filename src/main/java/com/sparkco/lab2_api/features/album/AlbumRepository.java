@@ -24,35 +24,42 @@ public interface AlbumRepository extends JpaRepository<Album, Integer> {
     /*
      * Pages album summaries with artist name from a join.
      * The Java Persistence Query Language (JPQL) is in two parts.
-     * value selects this page: it constructs an AlbumSummary from album id, title, and artist name.
+     * value selects this page: it constructs an AlbumSummary from album id, title, artist name, and track count.
      * countQuery counts every album so the returned Page can set totalElements.
      * value and countQuery are always part of a Pageable query. We haven't seen them before because we have used standard repository methods.
      * the new keyword is used to create a new AlbumSummary object.
      * JPQL uses the new AlbumSummary constructor to create a new AlbumSummary object.
      * pageable supplies LIMIT, OFFSET, and ORDER BY on value.
      * 
-     * JOIN ... ON is the inner join. Album has artistId, not a mapped Artist association,
-     * so the match cannot be JOIN a.artist. WHERE is for filters, not for pairing keys.
+     * JOIN Artist ... ON pairs keys. LEFT JOIN Track plus COUNT keeps album grain:
+     * albums with no tracks still appear with trackCount 0. GROUP BY is required for COUNT.
+     * countQuery still counts albums, not tracks.
      */
     @Query(
             value = """
-                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
+                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(
+                            a.albumId, a.title, ar.name, CAST(COUNT(t.trackId) AS integer))
                     FROM Album a
                     JOIN Artist ar ON a.artistId = ar.artistId
+                    LEFT JOIN Track t ON t.albumId = a.albumId
+                    GROUP BY a.albumId, a.title, ar.name
                     """,
             countQuery = "SELECT COUNT(a) FROM Album a")
     Page<AlbumSummary> findSummaries(Pageable pageable);
 
     /*
-     * Same join as findSummaries. WHERE filters on artist name (not an Album field).
-     * countQuery repeats the join and filter so totalElements is the match count.
+     * Same join and aggregate as findSummaries. WHERE filters on artist name (not an Album field).
+     * countQuery repeats the artist join and filter so totalElements is the album match count.
      */
     @Query(
             value = """
-                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(a.albumId, a.title, ar.name)
+                    SELECT new com.sparkco.lab2_api.features.album.AlbumSummary(
+                            a.albumId, a.title, ar.name, CAST(COUNT(t.trackId) AS integer))
                     FROM Album a
                     JOIN Artist ar ON a.artistId = ar.artistId
+                    LEFT JOIN Track t ON t.albumId = a.albumId
                     WHERE LOWER(ar.name) LIKE LOWER(CONCAT('%', :artistName, '%'))
+                    GROUP BY a.albumId, a.title, ar.name
                     """,
             countQuery = """
                     SELECT COUNT(a)

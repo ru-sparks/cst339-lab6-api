@@ -81,13 +81,14 @@ class AlbumServiceTest {
     @Test
     void getAlbumSummaries_usesJoinQueryNotFindAll() {
         Pageable pageable = PageRequest.of(0, 20);
-        AlbumSummary summary = new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC");
+        AlbumSummary summary = new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC", 10);
         when(albumRepository.findSummaries(pageable))
                 .thenReturn(new PageImpl<>(List.of(summary), pageable, 347));
 
         Page<AlbumSummary> result = albumService.getAlbumSummaries(null, pageable);
 
         assertEquals("AC/DC", result.getContent().get(0).artistName());
+        assertEquals(10, result.getContent().get(0).trackCount());
         assertEquals(347, result.getTotalElements());
         verify(albumRepository).findSummaries(pageable);
         verify(albumRepository, never()).findAll();
@@ -98,7 +99,7 @@ class AlbumServiceTest {
     @Test
     void getAlbumSummaries_whenArtistNamePresent_filtersInRepository() {
         Pageable pageable = PageRequest.of(0, 20);
-        AlbumSummary summary = new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC");
+        AlbumSummary summary = new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC", 10);
         when(albumRepository.findSummariesByArtistNameContainingIgnoreCase("ac/dc", pageable))
                 .thenReturn(new PageImpl<>(List.of(summary), PageRequest.of(0, 1), 2));
 
