@@ -91,7 +91,7 @@ class ApiAuthorizationTest {
     @WithMockUser(username = "alice", authorities = "USER")
     void userCanGetAlbumSummaries() throws Exception {
         when(albumService.getAlbumSummaries(nullable(String.class), any(Pageable.class)))
-                .thenReturn(new PageImpl<>(List.of(new AlbumSummary(1, "Test Album", "AC/DC"))));
+                .thenReturn(new PageImpl<>(List.of(new AlbumSummary(1, "Test Album", "AC/DC", 10))));
 
         mockMvc.perform(get("/api/albums/summaries"))
                 .andExpect(status().isOk())

@@ -47,7 +47,7 @@ class AlbumSummaryPagingTest {
     void getSummaries_returnsPagedQueryRecordWithArtistName() throws Exception {
         when(albumService.getAlbumSummaries(nullable(String.class), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(
-                        List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC")),
+                        List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC", 10)),
                         PageRequest.of(0, 20), 347));
 
         mockMvc.perform(get("/api/albums/summaries"))
@@ -55,7 +55,9 @@ class AlbumSummaryPagingTest {
                 .andExpect(jsonPath("$.content[0].albumId").value(1))
                 .andExpect(jsonPath("$.content[0].title").value("For Those About To Rock We Salute You"))
                 .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"))
+                .andExpect(jsonPath("$.content[0].trackCount").value(10))
                 .andExpect(jsonPath("$.content[0].artistId").doesNotExist())
+                .andExpect(jsonPath("$.content[0].tracks").doesNotExist())
                 .andExpect(jsonPath("$.totalElements").value(347))
                 .andExpect(jsonPath("$.size").value(20))
                 .andExpect(jsonPath("$.number").value(0));
@@ -83,12 +85,13 @@ class AlbumSummaryPagingTest {
     void getSummaries_forwardsArtistNameFilter() throws Exception {
         when(albumService.getAlbumSummaries(eq("ac/dc"), any(Pageable.class)))
                 .thenReturn(new PageImpl<>(
-                        List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC")),
+                        List.of(new AlbumSummary(1, "For Those About To Rock We Salute You", "AC/DC", 10)),
                         PageRequest.of(0, 1), 2));
 
         mockMvc.perform(get("/api/albums/summaries").param("artistName", "ac/dc"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.content[0].artistName").value("AC/DC"))
+                .andExpect(jsonPath("$.content[0].trackCount").value(10))
                 .andExpect(jsonPath("$.totalElements").value(2));
 
         verify(albumService).getAlbumSummaries(eq("ac/dc"), any(Pageable.class));

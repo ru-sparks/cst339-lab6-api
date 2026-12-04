@@ -92,17 +92,17 @@ public class AlbumController {
         }
 
         /**
-         * Paged query Record: album id, title, and artist name from a join.
+         * Paged query Record: album id, title, artist name, and track count.
          * Mapped before {@code /{albumId}} so {@code summaries} is not treated as an
          * id.
          */
         @GetMapping("/summaries")
-        @Operation(summary = "List album summaries (paged, with artist name)", description = """
+        @Operation(summary = "List album summaries (paged, with artist name and track count)", description = """
                         Returns a Spring Data Page of AlbumSummary (not AlbumDTO).
-                        Each row includes artistName from a join to artist.
+                        Each row includes artistName from a join and trackCount from an aggregate.
                         All query parameters are optional. Omit them for page 0, size 20.
-                        artistName is a case-insensitive contains filter on the joined artist; totalElements is then the match count.
-                        sort must be an Album field (title, albumId), not artistName.
+                        artistName is a case-insensitive contains filter on the joined artist; totalElements is then the match count of albums.
+                        sort must be an Album field (title, albumId), not artistName or trackCount.
                         """)
         @Parameters({
                         @Parameter(name = "page", in = ParameterIn.QUERY, required = false, description = "0-based page index. Default 0.", schema = @Schema(type = "integer", defaultValue = "0", example = "0")),

@@ -110,7 +110,7 @@ The response is a Spring Data `Page`: `content` (this page’s albums) plus meta
 
 ### `GET /api/albums/summaries`
 
-Paged query Record (`AlbumSummary`): `albumId`, `title`, `artistName`. This is not `AlbumDTO` (no `artistId`). Artist name comes from a join. There is no `/api/artists`.
+Paged query Record (`AlbumSummary`): `albumId`, `title`, `artistName`, `trackCount`. This is not `AlbumDTO` (no `artistId`). Artist name comes from a join. Track count is an aggregate (`COUNT`), not a list of tracks. There is no `/api/artists` or `/api/tracks`.
 
 | Parameter | Default | Meaning |
 | --- | --- | --- |
